@@ -1,0 +1,359 @@
+// Copyright (C) 1991-2013 Altera Corporation
+// Your use of Altera Corporation's design tools, logic functions 
+// and other software and tools, and its AMPP partner logic 
+// functions, and any output files from any of the foregoing 
+// (including device programming or simulation files), and any 
+// associated documentation or information are expressly subject 
+// to the terms and conditions of the Altera Program License 
+// Subscription Agreement, Altera MegaCore Function License 
+// Agreement, or other applicable license agreement, including, 
+// without limitation, that your use is for the sole purpose of 
+// programming logic devices manufactured by Altera and sold by 
+// Altera or its authorized distributors.  Please refer to the 
+// applicable agreement for further details.
+
+// *****************************************************************************
+// This file contains a Verilog test bench with test vectors .The test vectors  
+// are exported from a vector file in the Quartus Waveform Editor and apply to  
+// the top level entity of the current Quartus project .The user can use this   
+// testbench to simulate his design using a third-party simulation tool .       
+// *****************************************************************************
+// Generated on "11/10/2025 21:52:47"
+                                                                        
+// Verilog Self-Checking Test Bench (with test vectors) for design :    hamming_top
+// 
+// Simulation tool : 3rd Party
+// 
+
+`timescale 1 ps/ 1 ps
+module hamming_top_vlg_sample_tst(
+	clk,
+	data_in,
+	decode_start,
+	encode_start,
+	rst_n,
+	sampler_tx
+);
+input  clk;
+input  data_in;
+input  decode_start;
+input  encode_start;
+input  rst_n;
+output sampler_tx;
+
+reg sample;
+time current_time;
+always @(clk or data_in or decode_start or encode_start or rst_n)
+                                                                                
+begin                                                 
+ if ($realtime > 0)                                   
+ begin                                                
+	if ($realtime == 0 || $realtime != current_time)  
+	begin									          
+		if (sample === 1'bx)                          
+			sample = 0;                               
+		else                                          
+			sample = ~sample;                         
+	end										          
+	current_time = $realtime;					      
+ end                                                  
+end                                                   
+
+assign sampler_tx = sample;
+endmodule
+
+module hamming_top_vlg_check_tst (
+	decoded_data,
+	decoder_ready,
+	encoded_data,
+	encoder_ready,
+	error_detected,
+	sampler_rx
+);
+input  decoded_data;
+input  decoder_ready;
+input  encoded_data;
+input  encoder_ready;
+input  error_detected;
+input sampler_rx;
+
+reg  decoded_data_expected;
+reg  decoder_ready_expected;
+reg  encoded_data_expected;
+reg  encoder_ready_expected;
+reg  error_detected_expected;
+
+reg  decoded_data_prev;
+reg  decoder_ready_prev;
+reg  encoded_data_prev;
+reg  encoder_ready_prev;
+reg  error_detected_prev;
+
+reg  decoded_data_expected_prev;
+reg  decoder_ready_expected_prev;
+reg  encoded_data_expected_prev;
+reg  encoder_ready_expected_prev;
+reg  error_detected_expected_prev;
+
+reg  last_decoded_data_exp;
+reg  last_decoder_ready_exp;
+reg  last_encoded_data_exp;
+reg  last_encoder_ready_exp;
+reg  last_error_detected_exp;
+
+reg trigger;
+
+integer i;
+integer nummismatches;
+
+reg [1:5] on_first_change ;
+
+
+initial
+begin
+trigger = 0;
+i = 0;
+nummismatches = 0;
+on_first_change = 5'b1;
+end
+
+// update real /o prevs
+
+always @(trigger)
+begin
+	decoded_data_prev = decoded_data;
+	decoder_ready_prev = decoder_ready;
+	encoded_data_prev = encoded_data;
+	encoder_ready_prev = encoder_ready;
+	error_detected_prev = error_detected;
+end
+
+// update expected /o prevs
+
+always @(trigger)
+begin
+	decoded_data_expected_prev = decoded_data_expected;
+	decoder_ready_expected_prev = decoder_ready_expected;
+	encoded_data_expected_prev = encoded_data_expected;
+	encoder_ready_expected_prev = encoder_ready_expected;
+	error_detected_expected_prev = error_detected_expected;
+end
+
+
+
+// expected decoded_data
+initial
+begin
+	decoded_data_expected = 1'bX;
+end 
+
+// expected decoder_ready
+initial
+begin
+	decoder_ready_expected = 1'bX;
+end 
+
+// expected encoded_data
+initial
+begin
+	encoded_data_expected = 1'bX;
+end 
+
+// expected encoder_ready
+initial
+begin
+	encoder_ready_expected = 1'bX;
+end 
+
+// expected error_detected
+initial
+begin
+	error_detected_expected = 1'bX;
+end 
+// generate trigger
+always @(decoded_data_expected or decoded_data or decoder_ready_expected or decoder_ready or encoded_data_expected or encoded_data or encoder_ready_expected or encoder_ready or error_detected_expected or error_detected)
+begin
+	trigger <= ~trigger;
+end
+
+always @(posedge sampler_rx or negedge sampler_rx)
+begin
+`ifdef debug_tbench
+	$display("Scanning pattern %d @time = %t",i,$realtime );
+	i = i + 1;
+	$display("| expected decoded_data = %b | expected decoder_ready = %b | expected encoded_data = %b | expected encoder_ready = %b | expected error_detected = %b | ",decoded_data_expected_prev,decoder_ready_expected_prev,encoded_data_expected_prev,encoder_ready_expected_prev,error_detected_expected_prev);
+	$display("| real decoded_data = %b | real decoder_ready = %b | real encoded_data = %b | real encoder_ready = %b | real error_detected = %b | ",decoded_data_prev,decoder_ready_prev,encoded_data_prev,encoder_ready_prev,error_detected_prev);
+`endif
+	if (
+		( decoded_data_expected_prev !== 1'bx ) && ( decoded_data_prev !== decoded_data_expected_prev )
+		&& ((decoded_data_expected_prev !== last_decoded_data_exp) ||
+			on_first_change[1])
+	)
+	begin
+		$display ("ERROR! Vector Mismatch for output port decoded_data :: @time = %t",  $realtime);
+		$display ("     Expected value = %b", decoded_data_expected_prev);
+		$display ("     Real value = %b", decoded_data_prev);
+		nummismatches = nummismatches + 1;
+		on_first_change[1] = 1'b0;
+		last_decoded_data_exp = decoded_data_expected_prev;
+	end
+	if (
+		( decoder_ready_expected_prev !== 1'bx ) && ( decoder_ready_prev !== decoder_ready_expected_prev )
+		&& ((decoder_ready_expected_prev !== last_decoder_ready_exp) ||
+			on_first_change[2])
+	)
+	begin
+		$display ("ERROR! Vector Mismatch for output port decoder_ready :: @time = %t",  $realtime);
+		$display ("     Expected value = %b", decoder_ready_expected_prev);
+		$display ("     Real value = %b", decoder_ready_prev);
+		nummismatches = nummismatches + 1;
+		on_first_change[2] = 1'b0;
+		last_decoder_ready_exp = decoder_ready_expected_prev;
+	end
+	if (
+		( encoded_data_expected_prev !== 1'bx ) && ( encoded_data_prev !== encoded_data_expected_prev )
+		&& ((encoded_data_expected_prev !== last_encoded_data_exp) ||
+			on_first_change[3])
+	)
+	begin
+		$display ("ERROR! Vector Mismatch for output port encoded_data :: @time = %t",  $realtime);
+		$display ("     Expected value = %b", encoded_data_expected_prev);
+		$display ("     Real value = %b", encoded_data_prev);
+		nummismatches = nummismatches + 1;
+		on_first_change[3] = 1'b0;
+		last_encoded_data_exp = encoded_data_expected_prev;
+	end
+	if (
+		( encoder_ready_expected_prev !== 1'bx ) && ( encoder_ready_prev !== encoder_ready_expected_prev )
+		&& ((encoder_ready_expected_prev !== last_encoder_ready_exp) ||
+			on_first_change[4])
+	)
+	begin
+		$display ("ERROR! Vector Mismatch for output port encoder_ready :: @time = %t",  $realtime);
+		$display ("     Expected value = %b", encoder_ready_expected_prev);
+		$display ("     Real value = %b", encoder_ready_prev);
+		nummismatches = nummismatches + 1;
+		on_first_change[4] = 1'b0;
+		last_encoder_ready_exp = encoder_ready_expected_prev;
+	end
+	if (
+		( error_detected_expected_prev !== 1'bx ) && ( error_detected_prev !== error_detected_expected_prev )
+		&& ((error_detected_expected_prev !== last_error_detected_exp) ||
+			on_first_change[5])
+	)
+	begin
+		$display ("ERROR! Vector Mismatch for output port error_detected :: @time = %t",  $realtime);
+		$display ("     Expected value = %b", error_detected_expected_prev);
+		$display ("     Real value = %b", error_detected_prev);
+		nummismatches = nummismatches + 1;
+		on_first_change[5] = 1'b0;
+		last_error_detected_exp = error_detected_expected_prev;
+	end
+
+	trigger <= ~trigger;
+end
+initial 
+
+begin 
+$timeformat(-12,3," ps",6);
+#1000000;
+if (nummismatches > 0)
+	$display ("%d mismatched vectors : Simulation failed !",nummismatches);
+else
+	$display ("Simulation passed !");
+$finish;
+end 
+endmodule
+
+module hamming_top_vlg_vec_tst();
+// constants                                           
+// general purpose registers
+reg clk;
+reg data_in;
+reg decode_start;
+reg encode_start;
+reg rst_n;
+// wires                                               
+wire decoded_data;
+wire decoder_ready;
+wire encoded_data;
+wire encoder_ready;
+wire error_detected;
+
+wire sampler;                             
+
+// assign statements (if any)                          
+hamming_top i1 (
+// port map - connection between master ports and signals/registers   
+	.clk(clk),
+	.data_in(data_in),
+	.decode_start(decode_start),
+	.decoded_data(decoded_data),
+	.decoder_ready(decoder_ready),
+	.encode_start(encode_start),
+	.encoded_data(encoded_data),
+	.encoder_ready(encoder_ready),
+	.error_detected(error_detected),
+	.rst_n(rst_n)
+);
+
+// clk
+always
+begin
+	clk = 1'b0;
+	clk = #5000 1'b1;
+	#5000;
+end 
+
+// data_in
+initial
+begin
+	data_in = 1'b0;
+	data_in = #30000 1'b1;
+	data_in = #10000 1'b0;
+	data_in = #20000 1'b1;
+	data_in = #10000 1'b0;
+end 
+
+// decode_start
+initial
+begin
+	decode_start = 1'b0;
+	decode_start = #80000 1'b1;
+	decode_start = #10000 1'b0;
+end 
+
+// encode_start
+initial
+begin
+	encode_start = 1'b0;
+	encode_start = #20000 1'b1;
+	encode_start = #10000 1'b0;
+end 
+
+// rst_n
+initial
+begin
+	rst_n = 1'b0;
+	rst_n = #20000 1'b1;
+end 
+
+hamming_top_vlg_sample_tst tb_sample (
+	.clk(clk),
+	.data_in(data_in),
+	.decode_start(decode_start),
+	.encode_start(encode_start),
+	.rst_n(rst_n),
+	.sampler_tx(sampler)
+);
+
+hamming_top_vlg_check_tst tb_out(
+	.decoded_data(decoded_data),
+	.decoder_ready(decoder_ready),
+	.encoded_data(encoded_data),
+	.encoder_ready(encoder_ready),
+	.error_detected(error_detected),
+	.sampler_rx(sampler)
+);
+endmodule
+

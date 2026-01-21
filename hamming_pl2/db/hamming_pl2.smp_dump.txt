@@ -1,0 +1,7 @@
+
+State Machine - |hamming_top|hamming_decoder:decoder_inst|state
+Name state.SHIFT_OUT state.CALC_SYNDROME state.SHIFT_IN state.IDLE 
+state.IDLE 0 0 0 0 
+state.SHIFT_IN 0 0 1 1 
+state.CALC_SYNDROME 0 1 0 1 
+state.SHIFT_OUT 1 0 0 1 

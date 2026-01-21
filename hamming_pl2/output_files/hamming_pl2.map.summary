@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Wed Jan 21 14:49:29 2026
+Quartus II 64-Bit Version : 13.0.0 Build 156 04/24/2013 SJ Full Version
+Revision Name : hamming_pl2
+Top-level Entity Name : hamming_top
+Family : Cyclone IV E
+Total logic elements : 78
+    Total combinational functions : 70
+    Dedicated logic registers : 41
+Total registers : 41
+Total pins : 10
+Total virtual pins : 0
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

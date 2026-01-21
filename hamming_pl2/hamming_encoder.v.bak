@@ -1,0 +1,66 @@
+module hamming_encoder (
+    input wire clk,
+    input wire rst_n,
+    input wire start,         // 启动信号
+    input wire data_in,       // 串行输入信息位
+    output reg code_out,      // 串行输出汉明码
+    output reg done           // 编码完成信号
+);
+    reg [3:0] data_buf;       // 暂存4位信息
+    reg [2:0] parity;         // 校验位
+    reg [2:0] cnt;
+    reg [6:0] codeword;
+    reg [3:0] bit_count;
+
+    localparam IDLE=0, LOAD=1, CALC=2, SEND=3;
+    reg [1:0] state;
+
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            state <= IDLE;
+            cnt <= 0;
+            bit_count <= 0;
+            done <= 0;
+            code_out <= 0;
+        end else begin
+            case(state)
+                IDLE: begin
+                    done <= 0;
+                    if(start) begin
+                        cnt <= 0;
+                        bit_count <= 0;
+                        state <= LOAD;
+                    end
+                end
+
+                // 串入4位信息
+                LOAD: begin
+                    data_buf[cnt] <= data_in;
+                    cnt <= cnt + 1;
+                    if(cnt == 3) state <= CALC;
+                end
+
+                // 计算3个校验位
+                CALC: begin
+                    parity[2] = data_buf[3] ^ data_buf[2] ^ data_buf[1];
+                    parity[1] = data_buf[3] ^ data_buf[2] ^ data_buf[0];
+                    parity[0] = data_buf[3] ^ data_buf[1] ^ data_buf[0];
+                    // 形成7位码字 a6..a0
+                    codeword = {data_buf[3], data_buf[2], data_buf[1], data_buf[0],
+                                parity[2], parity[1], parity[0]};
+                    state <= SEND;
+                end
+
+                // 串行输出7位汉明码
+                SEND: begin
+                    code_out <= codeword[6 - bit_count];
+                    bit_count <= bit_count + 1;
+                    if(bit_count == 6) begin
+                        done <= 1;
+                        state <= IDLE;
+                    end
+                end
+            endcase
+        end
+    end
+endmodule

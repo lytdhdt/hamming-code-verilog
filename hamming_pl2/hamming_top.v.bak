@@ -1,0 +1,45 @@
+module hamming_top (
+    input wire clk,
+    input wire rst_n,
+    input wire start,
+    input wire data_in,
+    output wire data_out,
+    output wire done
+);
+    wire enc_done, dec_done;
+    wire code_bit;
+    reg start_dec;
+
+    // 实例化编码器
+    hamming_encoder u_enc (
+        .clk(clk),
+        .rst_n(rst_n),
+        .start(start),
+        .data_in(data_in),
+        .code_out(code_bit),
+        .done(enc_done)
+    );
+
+    // 实例化译码器
+    hamming_decoder u_dec (
+        .clk(clk),
+        .rst_n(rst_n),
+        .start(start_dec),
+        .code_in(code_bit),
+        .data_out(data_out),
+        .done(dec_done)
+    );
+
+    assign done = dec_done;
+
+    // 编码完成后启动译码
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n)
+            start_dec <= 0;
+        else if(enc_done)
+            start_dec <= 1;
+        else
+            start_dec <= 0;
+    end
+
+endmodule

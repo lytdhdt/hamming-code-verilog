@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<LOG_ROOT>
+	<PROJECT NAME="hamming_pl2_qsim">
+		<CBX_INST_ENTRY INSTANCE_NAME="|hamming_top|hamming_decoder:decoder_inst|lpm_mux:Mux0" CBX_FILE_NAME="mux_cqc.tdf"/>
+		<CBX_INST_ENTRY INSTANCE_NAME="|hamming_top|hamming_encoder:encoder_inst|lpm_mux:Mux0" CBX_FILE_NAME="mux_cqc.tdf"/>
+	</PROJECT>
+</LOG_ROOT>

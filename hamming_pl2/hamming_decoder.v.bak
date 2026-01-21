@@ -1,0 +1,72 @@
+module hamming_decoder (
+    input wire clk,
+    input wire rst_n,
+    input wire start,
+    input wire code_in,       // 串行输入7位码字
+    output reg data_out,      // 串行输出原始信息
+    output reg done           // 译码完成信号
+);
+    reg [6:0] code_buf;
+    reg [2:0] cnt;
+    reg [2:0] syndrome;
+    reg [6:0] corrected;
+    reg [3:0] bit_count;
+    reg [1:0] state;
+
+    localparam IDLE=0, LOAD=1, CHECK=2, SEND=3;
+
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            state <= IDLE;
+            cnt <= 0;
+            bit_count <= 0;
+            done <= 0;
+            data_out <= 0;
+        end else begin
+            case(state)
+                IDLE: begin
+                    done <= 0;
+                    if(start) begin
+                        cnt <= 0;
+                        bit_count <= 0;
+                        state <= LOAD;
+                    end
+                end
+
+                // 串入7位码字
+                LOAD: begin
+                    code_buf[6 - cnt] <= code_in;
+                    cnt <= cnt + 1;
+                    if(cnt == 6) state <= CHECK;
+                end
+
+                // 计算校正子并纠错
+                CHECK: begin
+                    syndrome[2] = code_buf[6] ^ code_buf[5] ^ code_buf[4] ^ code_buf[2];
+                    syndrome[1] = code_buf[6] ^ code_buf[5] ^ code_buf[3] ^ code_buf[1];
+                    syndrome[0] = code_buf[6] ^ code_buf[4] ^ code_buf[3] ^ code_buf[0];
+                    corrected = code_buf;
+                    if(syndrome != 3'b000) begin
+                        corrected[7 - {syndrome}] = ~corrected[7 - {syndrome}];
+                    end
+                    state <= SEND;
+                end
+
+                // 串行输出原始4位信息
+                SEND: begin
+                    case(bit_count)
+                        0: data_out <= corrected[6];
+                        1: data_out <= corrected[5];
+                        2: data_out <= corrected[4];
+                        3: data_out <= corrected[3];
+                    endcase
+                    bit_count <= bit_count + 1;
+                    if(bit_count == 3) begin
+                        done <= 1;
+                        state <= IDLE;
+                    end
+                end
+            endcase
+        end
+    end
+endmodule
